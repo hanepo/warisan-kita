@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warisan Kita — Permainan Tradisional AR</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brown-dark: #3d2410;
+    --brown: #5a3218;
+    --brown-mid: #7a4a24;
+    --gold: #d9b45c;
+    --cream: #fbf3e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Poppins", -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream); color: #3a2410;
+  }
+  a { color: inherit; }
+
+  /* ---------- Hero (nav lives on top of it, like the reference) ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    min-height: 480px;
+    background:
+      linear-gradient(90deg, rgba(20,10,4,.88) 0%, rgba(20,10,4,.62) 42%, rgba(20,10,4,.15) 68%, rgba(20,10,4,.35) 100%),
+      url("assets/images/headerwallpaper.png") center/cover no-repeat;
+    color: #fff;
+    display: flex; flex-direction: column;
+  }
+
+  nav {
+    position: relative; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+  }
+  nav .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; letter-spacing: .5px; color: #fff; font-size: 13px;
+  }
+  nav .logo .emblem {
+    width: 30px; height: 30px; border: 1.5px solid rgba(255,255,255,.7); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  nav ul {
+    list-style: none; display: flex; gap: 30px; margin: 0; padding: 0;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 1px; color: #f2e6d0;
+  }
+  nav ul a { text-decoration: none; }
+  @media (max-width: 640px) { nav ul { display: none; } }
+
+  .hero-body {
+    position: relative; z-index: 5; flex: 1;
+    display: flex; align-items: center;
+    padding: 20px 40px 60px;
+  }
+  .hero-content { max-width: 460px; }
+  .hero p.eyebrow {
+    font-family: "Dancing Script", cursive; font-size: 30px; color: var(--gold);
+    margin: 0 0 2px;
+  }
+  .hero h1 {
+    font-size: 36px; margin: 0 0 16px; letter-spacing: .5px;
+    font-weight: 800; color: #fff;
+  }
+  .hero p.desc {
+    max-width: 420px; margin: 0 0 26px; font-size: 14px; line-height: 1.7;
+    color: #ecdcc0;
+  }
+  .hero .cta {
+    display: inline-block; background: var(--gold); color: var(--brown-dark);
+    text-decoration: none; font-weight: 700; font-size: 12.5px; letter-spacing: .5px;
+    padding: 14px 30px; border-radius: 2px;
+  }
+
+  .hero-dots {
+    position: relative; z-index: 5;
+    display: flex; justify-content: center; gap: 8px; padding-bottom: 22px;
+  }
+  .hero-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .hero-dots span.active { background: var(--gold); width: 20px; border-radius: 4px; }
+
+  /* ---------- Games grid ---------- */
+  main { max-width: 920px; margin: 0 auto; padding: 48px 20px 20px; }
+  .section-title { text-align: center; margin-bottom: 30px; }
+  .section-title h2 { color: var(--brown-dark); font-size: 20px; letter-spacing: 1px; margin: 0 0 6px; }
+  .section-title p { color: #8a6a4a; font-size: 13.5px; margin: 0; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: #fff; border-radius: 16px; padding: 20px 14px 16px; text-align: center;
+    box-shadow: 0 2px 10px rgba(90,50,24,.10); text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    position: relative; transition: transform .15s ease;
+  }
+  .game-card:active { transform: scale(.97); }
+  .game-card .icon-wrap {
+    width: 64px; height: 64px; border-radius: 50%; background: #f5e9d6;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .game-card svg { width: 34px; height: 34px; }
+  .game-card .name { font-weight: 700; font-size: 13.5px; color: var(--brown-dark); }
+  .game-card .tag {
+    font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 3px 9px; border-radius: 10px;
+  }
+  .tag.live { background: #e4f2e4; color: #2e6b2e; }
+  .tag.soon { background: #f2e4e4; color: #8a4a4a; }
+  .game-card.disabled { opacity: .6; }
+
+  /* ---------- QR section ---------- */
+  .qr-card {
+    background: #fff; border-radius: 16px; padding: 26px 24px; margin: 46px auto 0;
+    max-width: 340px; text-align: center; box-shadow: 0 2px 12px rgba(90,50,24,.12);
+  }
+  .qr-card h3 { color: var(--brown-dark); margin: 0 0 4px; font-size: 16px; }
+  .qr-card p.sub { color: #8a6a4a; font-size: 12.5px; margin: 0 0 14px; }
+  #qrcode { display: inline-block; margin: 4px 0 14px; }
+  #qrcode img { border-radius: 8px; }
+  .btn {
+    display: inline-block; background: var(--brown-mid); color: #fff; text-decoration: none;
+    padding: 11px 26px; border-radius: 22px; font-weight: 600; font-size: 13.5px;
+  }
+
+  .note {
+    margin: 22px auto 0; font-size: 12px; color: #8a6a4a; text-align: center; line-height: 1.6;
+    max-width: 420px;
+  }
+
+  footer {
+    margin-top: 60px; padding: 22px; text-align: center; font-size: 11.5px; color: #a58868;
+    border-top: 1px solid rgba(90,50,24,.08);
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <nav>
+    <div class="logo"><span class="emblem">✦</span> WARISAN KITA</div>
+    <ul>
+      <li><a href="#hero">Laman Utama</a></li>
+      <li><a href="#permainan">Permainan</a></li>
+      <li><a href="#sejarah">Sejarah</a></li>
+      <li><a href="#kuiz">Kuiz</a></li>
+      <li><a href="#tentang">Tentang Kami</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-body">
+    <div class="hero-content">
+      <p class="eyebrow">Selamat Datang ke</p>
+      <h1>WARISAN KITA</h1>
+      <p class="desc">Terokai dan hayati keindahan permainan tradisional Malaysia melalui teknologi AR.</p>
+      <a class="cta" href="#permainan">TEROKAI SEKARANG</a>
+    </div>
+  </div>
+
+  <div class="hero-dots">
+    <span class="active"></span><span></span><span></span><span></span>
+  </div>
+</section>
+
+<main>
+  <div class="section-title" id="permainan">
+    <h2>SENARAI PERMAINAN</h2>
+    <p>Pilih permainan untuk lihat dalam AR</p>
+  </div>
+
+  <div class="grid">
+
+    <a class="game-card" href="ar-congkak.html">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5" stroke-linecap="round">
+          <rect x="6" y="24" width="52" height="16" rx="8"/>
+          <circle cx="18" cy="32" r="3" fill="#5a3218"/>
+          <circle cx="28" cy="32" r="3" fill="#5a3218"/>
+          <circle cx="38" cy="32" r="3" fill="#5a3218"/>
+          <circle cx="48" cy="32" r="3" fill="#5a3218"/>
+        </svg>
+      </div>
+      <div class="name">Congkak</div>
+      <span class="tag live">AR SEDIA</span>
+    </a>
+
+    <div class="game-card disabled">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5">
+          <circle cx="22" cy="24" r="7"/>
+          <circle cx="38" cy="20" r="7"/>
+          <circle cx="30" cy="38" r="7"/>
+          <circle cx="46" cy="34" r="7"/>
+        </svg>
+      </div>
+      <div class="name">Batu Seremban</div>
+      <span class="tag soon">AKAN DATANG</span>
+    </div>
+
+    <div class="game-card disabled">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5" stroke-linecap="round">
+          <path d="M32 8 L44 26 L32 48 L20 26 Z"/>
+          <line x1="32" y1="48" x2="32" y2="58"/>
+        </svg>
+      </div>
+      <div class="name">Gasing</div>
+      <span class="tag soon">AKAN DATANG</span>
+    </div>
+
+    <div class="game-card disabled">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5">
+          <circle cx="32" cy="32" r="20"/>
+          <path d="M14 24 Q32 32 50 24 M14 40 Q32 32 50 40 M32 12 Q26 32 32 52 M32 12 Q38 32 32 52"/>
+        </svg>
+      </div>
+      <div class="name">Sepak Raga</div>
+      <span class="tag soon">AKAN DATANG</span>
+    </div>
+
+    <div class="game-card disabled">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 6 L50 30 L32 26 L14 30 Z"/>
+          <line x1="32" y1="26" x2="32" y2="58"/>
+        </svg>
+      </div>
+      <div class="name">Wau</div>
+      <span class="tag soon">AKAN DATANG</span>
+    </div>
+
+    <div class="game-card disabled">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#5a3218" stroke-width="2.5" stroke-linecap="round">
+          <line x1="16" y1="14" x2="30" y2="50"/>
+          <line x1="48" y1="14" x2="34" y2="50"/>
+        </svg>
+      </div>
+      <div class="name">Tingting</div>
+      <span class="tag soon">AKAN DATANG</span>
+    </div>
+
+  </div>
+
+  <div id="sejarah">
+    <div class="qr-card">
+      <h3>Contoh Kod QR — Congkak</h3>
+      <p class="sub">Imbas kod QR untuk melihat dalam AR</p>
+      <div id="qrcode"></div>
+      <div><a class="btn" href="ar-congkak.html">📷 Buka dalam AR</a></div>
+    </div>
+
+    <div class="note">
+      Untuk AR berfungsi, cetak atau paparkan <strong>penanda Hiro</strong> di skrin lain semasa mengimbas.<br>
+      <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">Muat turun / lihat penanda Hiro di sini</a>.
+    </div>
+  </div>
+</main>
+
+<footer id="tentang">
+  Warisan Kita — Projek AR Permainan Tradisional Malaysia (MVP)
+</footer>
+
+<script>
+  new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href.replace(/index\.html$/, '') + "ar-congkak.html",
+    width: 160,
+    height: 160,
+    colorDark: "#5a3218",
+    colorLight: "#ffffff"
+  });
+</script>
+
+</body>
+</html>
