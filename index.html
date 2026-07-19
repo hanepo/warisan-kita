@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Warisan Kita — Permainan Tradisional AR</title>
+<meta name="description" content="Terokai permainan tradisional Malaysia dalam Augmented Reality — imbas kod QR dan lihat Congkak, Gasing, Wau dan lain-lain dalam bentuk 3D, lengkap dengan sejarah dan cara bermain.">
+<meta property="og:title" content="Warisan Kita — Permainan Tradisional AR">
+<meta property="og:description" content="Imbas kod QR untuk lihat permainan tradisional Malaysia dalam AR.">
+<meta property="og:image" content="assets/images/headerwallpaper.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎎</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -134,8 +139,54 @@
   }
 
   footer {
-    margin-top: 60px; padding: 22px; text-align: center; font-size: 11.5px; color: #a58868;
-    border-top: 1px solid rgba(90,50,24,.08);
+    margin-top: 0; padding: 22px; text-align: center; font-size: 11.5px; color: #cbb190;
+    background: var(--brown-dark);
+  }
+
+  /* ---------- Generic section wrapper ---------- */
+  .section { max-width: 980px; margin: 0 auto; padding: 60px 20px 10px; }
+  .section.alt { background: #f3e6d0; max-width: none; padding: 60px 20px; }
+  .section.alt .section-inner { max-width: 980px; margin: 0 auto; }
+
+  /* ---------- Cara Sistem Berfungsi ---------- */
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px;
+  }
+  .step { text-align: center; }
+  .step .num {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--brown-mid); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    margin: 0 auto 12px;
+  }
+  .step .icon { font-size: 26px; margin-bottom: 8px; }
+  .step p { font-size: 12.5px; color: #6b4a2c; line-height: 1.5; margin: 0; }
+
+  /* ---------- Sejarah ---------- */
+  .history-card {
+    background: #fff; border-radius: 18px; padding: 30px; box-shadow: 0 2px 12px rgba(90,50,24,.10);
+    display: grid; grid-template-columns: 1fr; gap: 18px;
+  }
+  .history-card h3 { color: var(--brown-dark); margin: 0 0 10px; font-size: 18px; }
+  .history-card p { font-size: 14px; line-height: 1.75; color: #4a2f18; margin: 0; }
+
+  /* ---------- Value props ---------- */
+  .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .value-card { text-align: center; padding: 10px; }
+  .value-card .icon {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--brown-dark); color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px;
+  }
+  .value-card h4 { color: var(--brown-dark); font-size: 14.5px; margin: 0 0 6px; }
+  .value-card p { font-size: 12.5px; color: #6b4a2c; line-height: 1.6; margin: 0; }
+
+  /* ---------- Tech stack strip ---------- */
+  .tech-strip {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px;
+  }
+  .tech-chip {
+    background: #fff; border: 1px solid rgba(90,50,24,.12); border-radius: 20px;
+    padding: 8px 16px; font-size: 12px; font-weight: 600; color: var(--brown-mid);
+    display: flex; align-items: center; gap: 6px;
   }
 </style>
 </head>
@@ -248,7 +299,7 @@
 
   </div>
 
-  <div id="sejarah">
+  <div class="qr-wrap">
     <div class="qr-card">
       <h3>Contoh Kod QR — Congkak</h3>
       <p class="sub">Imbas kod QR untuk melihat dalam AR</p>
@@ -263,7 +314,98 @@
   </div>
 </main>
 
-<footer id="tentang">
+<section class="section">
+  <div class="section-title">
+    <h2>CARA SISTEM BERFUNGSI</h2>
+    <p>Enam langkah mudah dari laman web ke AR</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="icon">💻</div>
+      <p>Pengguna membuka laman web.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="icon">🗂️</div>
+      <p>Pilih permainan tradisional.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="icon">🔳</div>
+      <p>Imbas kod QR yang dipaparkan.</p>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="icon">📱</div>
+      <p>Kamera telefon dibuka secara automatik.</p>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="icon">🧩</div>
+      <p>Paparan AR muncul (3D permainan).</p>
+    </div>
+    <div class="step">
+      <div class="num">6</div>
+      <div class="icon">📖</div>
+      <p>Lihat sejarah dan cara bermain.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sejarah">
+  <div class="section-title">
+    <h2>SEJARAH</h2>
+    <p>Kisah di sebalik permainan tradisional kita</p>
+  </div>
+  <div class="history-card">
+    <h3>Congkak</h3>
+    <p>Congkak ialah permainan tradisional Melayu yang telah dimainkan sejak berabad-abad dahulu. Ia dipercayai berasal dari Tanah Melayu dan popular di seluruh Asia Tenggara. Permainan ini bukan sekadar hiburan, tetapi juga mengajar kanak-kanak tentang pengiraan, strategi dan kesabaran — nilai yang diwarisi dari satu generasi ke generasi seterusnya.</p>
+  </div>
+</section>
+
+<section class="section alt" id="kuiz">
+  <div class="section-inner">
+    <div class="section-title">
+      <h2>KENAPA WARISAN KITA?</h2>
+      <p>Menghidupkan semula permainan tradisional untuk generasi hari ini</p>
+    </div>
+    <div class="values">
+      <div class="value-card">
+        <div class="icon">🕶️</div>
+        <h4>Interaktif &amp; Mendalam</h4>
+        <p>Lihat permainan dalam bentuk 3D terus dari telefon anda, tanpa muat turun aplikasi.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">📜</div>
+        <h4>Sejarah &amp; Budaya</h4>
+        <p>Setiap permainan disertakan dengan latar belakang sejarah dan cara bermain yang tepat.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🌐</div>
+        <h4>Percuma &amp; Mudah Diakses</h4>
+        <p>Hanya perlu imbas kod QR — berfungsi terus dalam pelayar web, sesuai untuk sekolah dan acara budaya.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tentang">
+  <div class="section-title">
+    <h2>TEKNOLOGI DIGUNAKAN</h2>
+  </div>
+  <div class="tech-strip">
+    <span class="tech-chip">🧱 HTML5</span>
+    <span class="tech-chip">🎨 CSS3</span>
+    <span class="tech-chip">⚙️ JavaScript</span>
+    <span class="tech-chip">🕶️ A-Frame (AR.js)</span>
+    <span class="tech-chip">🧊 Blender</span>
+    <span class="tech-chip">🔥 Firebase</span>
+    <span class="tech-chip">🐙 GitHub Pages</span>
+  </div>
+</section>
+
+<footer>
   Warisan Kita — Projek AR Permainan Tradisional Malaysia (MVP)
 </footer>
 
