@@ -86,61 +86,40 @@
   arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
   renderer="antialias: true; alpha: true">
 
+  <a-assets>
+    <a-asset-item id="congkakAsset" src="assets/models/congkak.glb"></a-asset-item>
+  </a-assets>
+
   <a-marker preset="hiro">
-
-    <a-entity id="congkakModel" position="0 0 0" scale="0.5 0.5 0.5">
-
-      <!-- board base -->
-      <a-box position="0 0.05 0" width="3.2" height="0.3" depth="0.9"
-             color="#6b3f1d" roughness="0.8"></a-box>
-
-      <!-- two rumah (home holes) at the ends -->
-      <a-cylinder position="-1.5 0.21 0" radius="0.32" height="0.12" color="#3d2410"></a-cylinder>
-      <a-cylinder position="1.5 0.21 0" radius="0.32" height="0.12" color="#3d2410"></a-cylinder>
-
-    </a-entity>
-
-    <a-entity id="holesAndBeads"></a-entity>
-
+    <a-entity id="congkakModel" gltf-model="#congkakAsset" position="0 0 0" rotation="0 0 0"></a-entity>
   </a-marker>
 
   <a-entity camera></a-entity>
 </a-scene>
 
 <script>
-  // Procedurally build the 7x2 small holes + beads so we don't hand-write 14 positions.
-  (function buildBoard() {
-    const container = document.getElementById('holesAndBeads');
-    const cols = 7;
-    const spacingX = 0.30;
-    const startX = -0.9;
-    const rowZ = [-0.22, 0.22];
-    const beadColors = ['#e8d9b5', '#c9c9c9', '#5a3a2a', '#d9b45c'];
+  // Meshy exports vary wildly in scale/pivot, so auto-fit the model to a
+  // sensible size on the marker instead of hand-guessing scale/position.
+  document.getElementById('congkakModel').addEventListener('model-loaded', (e) => {
+    const mesh = e.detail.model;
+    const box = new THREE.Box3().setFromObject(mesh);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
 
-    rowZ.forEach((z) => {
-      for (let i = 0; i < cols; i++) {
-        const x = startX + i * spacingX;
+    const targetWidth = 1.4; // fit within ~1.4 marker-units, board's longest side
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const scale = targetWidth / maxDim;
 
-        const hole = document.createElement('a-cylinder');
-        hole.setAttribute('position', `${x} 0.21 ${z}`);
-        hole.setAttribute('radius', '0.14');
-        hole.setAttribute('height', '0.1');
-        hole.setAttribute('color', '#3d2410');
-        container.appendChild(hole);
-
-        // 7 beads per hole, scattered
-        for (let b = 0; b < 7; b++) {
-          const bead = document.createElement('a-sphere');
-          const ox = (Math.random() - 0.5) * 0.15;
-          const oz = (Math.random() - 0.5) * 0.15;
-          bead.setAttribute('position', `${x + ox} 0.30 ${z + oz}`);
-          bead.setAttribute('radius', '0.035');
-          bead.setAttribute('color', beadColors[b % beadColors.length]);
-          container.appendChild(bead);
-        }
-      }
+    const el = document.getElementById('congkakModel');
+    el.setAttribute('scale', `${scale} ${scale} ${scale}`);
+    el.setAttribute('position', {
+      x: -center.x * scale,
+      y: -box.min.y * scale,
+      z: -center.z * scale
     });
-  })();
+  });
 
   document.getElementById('btnInfo').addEventListener('click', () => {
     document.getElementById('infoPanel').classList.add('open');
