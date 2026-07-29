@@ -90,7 +90,7 @@
     <a-asset-item id="gasingAsset" src="assets/models/gasing.glb"></a-asset-item>
   </a-assets>
 
-  <a-marker preset="hiro">
+  <a-marker preset="hiro" smooth="true" smoothCount="10" smoothTolerance="0.01" smoothThreshold="5">
     <a-entity id="gasingModel" gltf-model="#gasingAsset" position="0 0 0" rotation="0 0 0"></a-entity>
   </a-marker>
 
@@ -108,7 +108,7 @@
     const center = new THREE.Vector3();
     box.getCenter(center);
 
-    const targetWidth = 1.0; // fit within ~1.0 marker-units
+    const targetWidth = 0.55; // fit within ~0.55 marker-units
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetWidth / maxDim;
 

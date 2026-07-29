@@ -90,7 +90,7 @@
     <a-asset-item id="batuSerembanAsset" src="assets/models/batuseremban.glb"></a-asset-item>
   </a-assets>
 
-  <a-marker preset="hiro">
+  <a-marker preset="hiro" smooth="true" smoothCount="10" smoothTolerance="0.01" smoothThreshold="5">
     <a-entity id="batuSerembanModel" gltf-model="#batuSerembanAsset" position="0 0 0" rotation="0 0 0"></a-entity>
   </a-marker>
 
@@ -108,7 +108,7 @@
     const center = new THREE.Vector3();
     box.getCenter(center);
 
-    const targetWidth = 1.0; // fit within ~1.0 marker-units, stones are small
+    const targetWidth = 0.5; // fit within ~0.5 marker-units, stones are small
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetWidth / maxDim;
 

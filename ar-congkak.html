@@ -90,7 +90,7 @@
     <a-asset-item id="congkakAsset" src="assets/models/congkak.glb"></a-asset-item>
   </a-assets>
 
-  <a-marker preset="hiro">
+  <a-marker preset="hiro" smooth="true" smoothCount="10" smoothTolerance="0.01" smoothThreshold="5">
     <a-entity id="congkakModel" gltf-model="#congkakAsset" position="0 0 0" rotation="0 0 0"></a-entity>
   </a-marker>
 
@@ -108,7 +108,7 @@
     const center = new THREE.Vector3();
     box.getCenter(center);
 
-    const targetWidth = 1.4; // fit within ~1.4 marker-units, board's longest side
+    const targetWidth = 0.8; // fit within ~0.8 marker-units, board's longest side
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetWidth / maxDim;
 
