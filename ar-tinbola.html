@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tin Bola — AR | Warisan Kita</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: linear-gradient(to bottom, rgba(0,0,0,.55), transparent);
+  }
+  #topbar a {
+    color: #fff; text-decoration: none; font-size: 15px; display: flex; align-items: center; gap: 6px;
+  }
+  #topbar .title { color: #fff; font-weight: 600; font-size: 16px; }
+
+  #hint {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); z-index: 20;
+    background: rgba(0,0,0,.6); color: #fff; padding: 10px 16px; border-radius: 20px;
+    font-size: 13px; text-align: center; max-width: 80%;
+  }
+
+  #controls {
+    position: fixed; bottom: 20px; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: center; gap: 14px;
+  }
+  #controls button {
+    background: #7a4a24; color: #fff; border: none; border-radius: 24px;
+    padding: 12px 22px; font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+
+  #infoPanel {
+    position: fixed; inset: 0; z-index: 30; background: #fbf3e7;
+    display: none; flex-direction: column; padding: 20px; box-sizing: border-box;
+    overflow-y: auto;
+  }
+  #infoPanel.open { display: flex; }
+  #infoPanel h2 { color: #5a3218; margin: 6px 0 10px; }
+  #infoPanel h3 { color: #7a4a24; margin: 18px 0 6px; }
+  #infoPanel p, #infoPanel li { color: #3a2410; font-size: 15px; line-height: 1.5; }
+  #closeInfo {
+    align-self: flex-end; background: #7a4a24; color: #fff; border: none;
+    border-radius: 20px; padding: 8px 18px; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <a href="cara-tinbola.html">&#8592; Kembali</a>
+  <div class="title">Tin Bola</div>
+  <div style="width:70px;"></div>
+</div>
+
+<div id="hint">Halakan kamera ke penanda (marker) untuk lihat Tin Bola dalam AR</div>
+
+<div id="controls">
+  <button id="btnInfo">ℹ️ Sejarah &amp; Cara Main</button>
+</div>
+
+<div id="infoPanel">
+  <button id="closeInfo">Tutup ✕</button>
+  <h2>Tin Bola</h2>
+
+  <h3>Sejarah</h3>
+  <p>Tin Bola ialah permainan jalanan yang popular di kampung-kampung dan taman perumahan di Malaysia, dimainkan menggunakan tin-tin kosong yang disusun bertingkat seperti piramid — versi tempatan permainan gaya "boling" dicipta secara kreatif daripada bahan terpakai.</p>
+
+  <h3>Cara Bermain</h3>
+  <ul>
+    <li>Susun 10 tin kosong dalam bentuk piramid tegak: 4 bawah, 3, 2, 1 atas.</li>
+    <li>Pemain berdiri pada jarak yang ditetapkan sambil memegang bola.</li>
+    <li>Golek atau baling bola ke arah susunan tin untuk menjatuhkannya.</li>
+    <li>Kira bilangan tin yang tumbang — lebih banyak, lebih tinggi markah.</li>
+    <li>Susun semula tin untuk giliran pemain seterusnya.</li>
+  </ul>
+</div>
+
+<a-scene
+  embedded
+  vr-mode-ui="enabled: false"
+  arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+  renderer="antialias: true; alpha: true">
+
+  <a-assets>
+    <a-asset-item id="tinBolaAsset" src="assets/models/tinbola.glb"></a-asset-item>
+  </a-assets>
+
+  <a-marker preset="hiro" smooth="true" smoothCount="10" smoothTolerance="0.01" smoothThreshold="5">
+    <a-entity id="tinBolaModel" gltf-model="#tinBolaAsset" position="0 0 0" rotation="0 0 0"></a-entity>
+  </a-marker>
+
+  <a-entity camera></a-entity>
+</a-scene>
+
+<script>
+  // Meshy exports vary wildly in scale/pivot, so auto-fit the model to a
+  // sensible size on the marker instead of hand-guessing scale/position.
+  document.getElementById('tinBolaModel').addEventListener('model-loaded', (e) => {
+    const mesh = e.detail.model;
+    const box = new THREE.Box3().setFromObject(mesh);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+
+    const targetWidth = 0.9; // fit within ~0.9 marker-units
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const scale = targetWidth / maxDim;
+
+    const el = document.getElementById('tinBolaModel');
+    el.setAttribute('scale', `${scale} ${scale} ${scale}`);
+    el.setAttribute('position', {
+      x: -center.x * scale,
+      y: -box.min.y * scale,
+      z: -center.z * scale
+    });
+  });
+
+  document.getElementById('btnInfo').addEventListener('click', () => {
+    document.getElementById('infoPanel').classList.add('open');
+  });
+  document.getElementById('closeInfo').addEventListener('click', () => {
+    document.getElementById('infoPanel').classList.remove('open');
+  });
+</script>
+
+</body>
+</html>
