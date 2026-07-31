@@ -67,7 +67,7 @@
   <div style="width:70px;"></div>
 </div>
 
-<div id="hint">Halakan kamera ke penanda (marker) untuk lihat Tin Bola dalam AR</div>
+<div id="hint">Halakan kamera ke penanda (marker) untuk lihat Tin Bola dalam AR<br>Seret jari untuk pusing objek, cubit untuk zoom</div>
 
 <div id="controls">
   <button id="btnInfo">ℹ️ Sejarah &amp; Cara Main</button>
@@ -116,16 +116,23 @@
   // Meshy exports vary wildly in scale/pivot, so auto-fit the model to a
   // sensible size on the marker instead of hand-guessing scale/position.
   // zoomFactor is a user-controlled multiplier on top of that auto-fit scale.
+  // rotY/rotX let the user spin and tilt the model with a one-finger drag,
+  // so they don't have to move the phone to a bad tracking angle to see all sides.
   let baseScale = 1;
   let modelCenter = new THREE.Vector3();
   let modelMinY = 0;
   let zoomFactor = 1;
+  let rotY = 0;
+  let rotX = 0;
   const ZOOM_MIN = 0.4, ZOOM_MAX = 3, ZOOM_STEP = 0.15;
+  const ROT_X_MIN = -60, ROT_X_MAX = 60;
+  const ROTATE_SENSITIVITY = 0.4; // degrees per pixel dragged
   const modelEl = document.getElementById('tinBolaModel');
 
   function applyTransform() {
     const scale = baseScale * zoomFactor;
     modelEl.setAttribute('scale', `${scale} ${scale} ${scale}`);
+    modelEl.setAttribute('rotation', `${rotX} ${rotY} 0`);
     modelEl.setAttribute('position', {
       x: -modelCenter.x * scale,
       y: -modelMinY * scale,
@@ -157,29 +164,48 @@
     applyTransform();
   });
 
-  // Pinch-to-zoom with two fingers directly on the AR view.
-  let pinchStartDist = null;
-  let pinchStartZoom = 1;
+  // One-finger drag rotates/tilts the model (like spinning a product photo);
+  // two-finger pinch zooms. Tracked separately so they don't fight each other.
+  let dragStartX = null, dragStartY = null, dragStartRotY = 0, dragStartRotX = 0;
+  let pinchStartDist = null, pinchStartZoom = 1;
+
   function touchDistance(touches) {
     const dx = touches[0].clientX - touches[1].clientX;
     const dy = touches[0].clientY - touches[1].clientY;
     return Math.sqrt(dx * dx + dy * dy);
   }
+
   document.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 2) {
+    if (e.touches.length === 1) {
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      dragStartRotY = rotY;
+      dragStartRotX = rotX;
+    } else if (e.touches.length === 2) {
+      dragStartX = null;
       pinchStartDist = touchDistance(e.touches);
       pinchStartZoom = zoomFactor;
     }
   }, { passive: true });
+
   document.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 2 && pinchStartDist) {
+    if (e.touches.length === 1 && dragStartX !== null) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - dragStartX;
+      const dy = e.touches[0].clientY - dragStartY;
+      rotY = dragStartRotY + dx * ROTATE_SENSITIVITY;
+      rotX = Math.min(ROT_X_MAX, Math.max(ROT_X_MIN, dragStartRotX - dy * ROTATE_SENSITIVITY));
+      applyTransform();
+    } else if (e.touches.length === 2 && pinchStartDist) {
       e.preventDefault();
       const ratio = touchDistance(e.touches) / pinchStartDist;
       zoomFactor = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, pinchStartZoom * ratio));
       applyTransform();
     }
   }, { passive: false });
+
   document.addEventListener('touchend', (e) => {
+    if (e.touches.length < 1) dragStartX = null;
     if (e.touches.length < 2) pinchStartDist = null;
   });
 
