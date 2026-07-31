@@ -108,7 +108,7 @@
     const center = new THREE.Vector3();
     box.getCenter(center);
 
-    const targetWidth = 1.0; // fit within ~1.0 marker-units, board's longest side
+    const targetWidth = 1.35; // fit within ~1.35 marker-units, board's longest side
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetWidth / maxDim;
 
