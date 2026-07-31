@@ -34,6 +34,16 @@
     padding: 12px 22px; font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.3);
   }
 
+  #zoomControls {
+    position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 20;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #zoomControls button {
+    width: 46px; height: 46px; border-radius: 50%; border: none;
+    background: rgba(0,0,0,.55); color: #fff; font-size: 24px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+
   #infoPanel {
     position: fixed; inset: 0; z-index: 30; background: #fbf3e7;
     display: none; flex-direction: column; padding: 20px; box-sizing: border-box;
@@ -61,6 +71,11 @@
 
 <div id="controls">
   <button id="btnInfo">ℹ️ Sejarah &amp; Cara Main</button>
+</div>
+
+<div id="zoomControls">
+  <button id="zoomIn">+</button>
+  <button id="zoomOut">−</button>
 </div>
 
 <div id="infoPanel">
@@ -100,25 +115,72 @@
 <script>
   // Meshy exports vary wildly in scale/pivot, so auto-fit the model to a
   // sensible size on the marker instead of hand-guessing scale/position.
-  document.getElementById('tinBolaModel').addEventListener('model-loaded', (e) => {
+  // zoomFactor is a user-controlled multiplier on top of that auto-fit scale.
+  let baseScale = 1;
+  let modelCenter = new THREE.Vector3();
+  let modelMinY = 0;
+  let zoomFactor = 1;
+  const ZOOM_MIN = 0.4, ZOOM_MAX = 3, ZOOM_STEP = 0.15;
+  const modelEl = document.getElementById('tinBolaModel');
+
+  function applyTransform() {
+    const scale = baseScale * zoomFactor;
+    modelEl.setAttribute('scale', `${scale} ${scale} ${scale}`);
+    modelEl.setAttribute('position', {
+      x: -modelCenter.x * scale,
+      y: -modelMinY * scale,
+      z: -modelCenter.z * scale
+    });
+  }
+
+  modelEl.addEventListener('model-loaded', (e) => {
     const mesh = e.detail.model;
     const box = new THREE.Box3().setFromObject(mesh);
     const size = new THREE.Vector3();
     box.getSize(size);
-    const center = new THREE.Vector3();
-    box.getCenter(center);
+    box.getCenter(modelCenter);
+    modelMinY = box.min.y;
 
     const targetWidth = 1.25; // fit within ~1.25 marker-units
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const scale = targetWidth / maxDim;
+    baseScale = targetWidth / maxDim;
 
-    const el = document.getElementById('tinBolaModel');
-    el.setAttribute('scale', `${scale} ${scale} ${scale}`);
-    el.setAttribute('position', {
-      x: -center.x * scale,
-      y: -box.min.y * scale,
-      z: -center.z * scale
-    });
+    applyTransform();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => {
+    zoomFactor = Math.min(ZOOM_MAX, zoomFactor + ZOOM_STEP);
+    applyTransform();
+  });
+  document.getElementById('zoomOut').addEventListener('click', () => {
+    zoomFactor = Math.max(ZOOM_MIN, zoomFactor - ZOOM_STEP);
+    applyTransform();
+  });
+
+  // Pinch-to-zoom with two fingers directly on the AR view.
+  let pinchStartDist = null;
+  let pinchStartZoom = 1;
+  function touchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDist = touchDistance(e.touches);
+      pinchStartZoom = zoomFactor;
+    }
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist) {
+      e.preventDefault();
+      const ratio = touchDistance(e.touches) / pinchStartDist;
+      zoomFactor = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, pinchStartZoom * ratio));
+      applyTransform();
+    }
+  }, { passive: false });
+  document.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinchStartDist = null;
   });
 
   document.getElementById('btnInfo').addEventListener('click', () => {
