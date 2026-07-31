@@ -120,17 +120,21 @@
   .game-card.disabled { opacity: .6; }
 
   /* ---------- QR section ---------- */
-  .qr-card {
-    background: #fff; border-radius: 16px; padding: 26px 24px; margin: 46px auto 0;
-    max-width: 340px; text-align: center; box-shadow: 0 2px 12px rgba(90,50,24,.12);
+  .qr-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px; max-width: 820px; margin: 0 auto;
   }
-  .qr-card h3 { color: var(--brown-dark); margin: 0 0 4px; font-size: 16px; }
-  .qr-card p.sub { color: #8a6a4a; font-size: 12.5px; margin: 0 0 14px; }
-  #qrcode { display: inline-block; margin: 4px 0 14px; }
-  #qrcode img { border-radius: 8px; }
+  .qr-card {
+    background: #fff; border-radius: 16px; padding: 20px 16px; text-align: center;
+    box-shadow: 0 2px 12px rgba(90,50,24,.12);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .qr-card h3 { color: var(--brown-dark); margin: 0; font-size: 14.5px; }
+  .qr-card .qrcode { display: inline-block; }
+  .qr-card .qrcode img { border-radius: 6px; display: block; }
   .btn {
     display: inline-block; background: var(--brown-mid); color: #fff; text-decoration: none;
-    padding: 11px 26px; border-radius: 22px; font-weight: 600; font-size: 13.5px;
+    padding: 9px 18px; border-radius: 20px; font-weight: 600; font-size: 12px;
   }
 
   .note {
@@ -198,7 +202,6 @@
     <ul>
       <li><a href="#hero">Laman Utama</a></li>
       <li><a href="#permainan">Permainan</a></li>
-      <li><a href="#sejarah">Sejarah</a></li>
       <li><a href="#kuiz">Kuiz</a></li>
       <li><a href="#tentang">Tentang Kami</a></li>
     </ul>
@@ -293,18 +296,41 @@
 
   </div>
 
-  <div class="qr-wrap">
+  <div class="section-title" style="margin-top:50px;">
+    <h2>KOD QR PERMAINAN</h2>
+    <p>Imbas terus ke paparan AR bagi setiap permainan</p>
+  </div>
+  <div class="qr-grid">
     <div class="qr-card">
-      <h3>Contoh Kod QR — Congkak</h3>
-      <p class="sub">Imbas kod QR untuk melihat dalam AR</p>
-      <div id="qrcode"></div>
-      <div><a class="btn" href="ar-congkak.html">📷 Buka dalam AR</a></div>
+      <h3>Congkak</h3>
+      <div class="qrcode" data-target="ar-congkak.html"></div>
+      <a class="btn" href="ar-congkak.html">📷 Buka dalam AR</a>
     </div>
+    <div class="qr-card">
+      <h3>Batu Seremban</h3>
+      <div class="qrcode" data-target="ar-batu-seremban.html"></div>
+      <a class="btn" href="ar-batu-seremban.html">📷 Buka dalam AR</a>
+    </div>
+    <div class="qr-card">
+      <h3>Gasing</h3>
+      <div class="qrcode" data-target="ar-gasing.html"></div>
+      <a class="btn" href="ar-gasing.html">📷 Buka dalam AR</a>
+    </div>
+    <div class="qr-card">
+      <h3>Tin Bola</h3>
+      <div class="qrcode" data-target="ar-tinbola.html"></div>
+      <a class="btn" href="ar-tinbola.html">📷 Buka dalam AR</a>
+    </div>
+    <div class="qr-card">
+      <h3>Wau</h3>
+      <div class="qrcode" data-target="ar-wau.html"></div>
+      <a class="btn" href="ar-wau.html">📷 Buka dalam AR</a>
+    </div>
+  </div>
 
-    <div class="note">
-      Untuk AR berfungsi, cetak atau paparkan <strong>penanda Hiro</strong> di skrin lain semasa mengimbas.<br>
-      <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">Muat turun / lihat penanda Hiro di sini</a>.
-    </div>
+  <div class="note">
+    Untuk AR berfungsi, cetak atau paparkan <strong>penanda Hiro</strong> di skrin lain semasa mengimbas.<br>
+    <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">Muat turun / lihat penanda Hiro di sini</a>.
   </div>
 </main>
 
@@ -344,17 +370,6 @@
       <div class="icon">📖</div>
       <p>Lihat sejarah dan cara bermain.</p>
     </div>
-  </div>
-</section>
-
-<section class="section" id="sejarah">
-  <div class="section-title">
-    <h2>SEJARAH</h2>
-    <p>Kisah di sebalik permainan tradisional kita</p>
-  </div>
-  <div class="history-card">
-    <h3>Congkak</h3>
-    <p>Congkak ialah permainan tradisional Melayu yang telah dimainkan sejak berabad-abad dahulu. Ia dipercayai berasal dari Tanah Melayu dan popular di seluruh Asia Tenggara. Permainan ini bukan sekadar hiburan, tetapi juga mengajar kanak-kanak tentang pengiraan, strategi dan kesabaran — nilai yang diwarisi dari satu generasi ke generasi seterusnya.</p>
   </div>
 </section>
 
@@ -404,12 +419,15 @@
 </footer>
 
 <script>
-  new QRCode(document.getElementById("qrcode"), {
-    text: window.location.href.replace(/index\.html$/, '') + "ar-congkak.html",
-    width: 160,
-    height: 160,
-    colorDark: "#5a3218",
-    colorLight: "#ffffff"
+  const baseUrl = window.location.href.replace(/index\.html$/, '');
+  document.querySelectorAll('.qrcode').forEach((el) => {
+    new QRCode(el, {
+      text: baseUrl + el.dataset.target,
+      width: 120,
+      height: 120,
+      colorDark: "#5a3218",
+      colorLight: "#ffffff"
+    });
   });
 </script>
 
