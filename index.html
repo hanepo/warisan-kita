@@ -130,11 +130,32 @@
     display: flex; flex-direction: column; align-items: center; gap: 10px;
   }
   .qr-card h3 { color: var(--brown-dark); margin: 0; font-size: 14.5px; }
-  .qr-card .qrcode { display: inline-block; }
-  .qr-card .qrcode img { border-radius: 6px; display: block; }
+  .qr-card .qrcode { display: inline-block; cursor: pointer; padding: 4px; border-radius: 8px; }
+  .qr-card .qrcode:active { background: #f3e6d0; }
+  .qr-card .qrcode img { border-radius: 6px; display: block; pointer-events: none; }
+  .qr-card .tap-hint { font-size: 10.5px; color: #a58868; margin: -4px 0 0; }
   .btn {
     display: inline-block; background: var(--brown-mid); color: #fff; text-decoration: none;
     padding: 9px 18px; border-radius: 20px; font-weight: 600; font-size: 12px;
+  }
+
+  /* ---------- QR expand modal ---------- */
+  .qr-modal {
+    position: fixed; inset: 0; z-index: 60; background: rgba(20,10,4,.88);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .qr-modal.open { display: flex; }
+  .qr-modal-box {
+    background: #fff; border-radius: 20px; padding: 32px 28px; text-align: center;
+    max-width: 340px; width: 100%;
+  }
+  .qr-modal-box h3 { color: var(--brown-dark); margin: 0 0 4px; font-size: 20px; }
+  .qr-modal-box p { color: #8a6a4a; font-size: 13px; margin: 0 0 20px; }
+  .qr-modal-box .qr-large { display: flex; justify-content: center; margin-bottom: 20px; }
+  .qr-modal-box .qr-large img { border-radius: 10px; }
+  .qr-modal-close {
+    display: inline-block; background: var(--brown-mid); color: #fff; border: none;
+    text-decoration: none; padding: 11px 26px; border-radius: 22px; font-weight: 600; font-size: 13px;
   }
 
   .note {
@@ -303,27 +324,32 @@
   <div class="qr-grid">
     <div class="qr-card">
       <h3>Congkak</h3>
-      <div class="qrcode" data-target="ar-congkak.html"></div>
+      <div class="qrcode" data-target="ar-congkak.html" data-name="Congkak"></div>
+      <p class="tap-hint">Ketik untuk besarkan</p>
       <a class="btn" href="ar-congkak.html">📷 Buka dalam AR</a>
     </div>
     <div class="qr-card">
       <h3>Batu Seremban</h3>
-      <div class="qrcode" data-target="ar-batu-seremban.html"></div>
+      <div class="qrcode" data-target="ar-batu-seremban.html" data-name="Batu Seremban"></div>
+      <p class="tap-hint">Ketik untuk besarkan</p>
       <a class="btn" href="ar-batu-seremban.html">📷 Buka dalam AR</a>
     </div>
     <div class="qr-card">
       <h3>Gasing</h3>
-      <div class="qrcode" data-target="ar-gasing.html"></div>
+      <div class="qrcode" data-target="ar-gasing.html" data-name="Gasing"></div>
+      <p class="tap-hint">Ketik untuk besarkan</p>
       <a class="btn" href="ar-gasing.html">📷 Buka dalam AR</a>
     </div>
     <div class="qr-card">
       <h3>Tin Bola</h3>
-      <div class="qrcode" data-target="ar-tinbola.html"></div>
+      <div class="qrcode" data-target="ar-tinbola.html" data-name="Tin Bola"></div>
+      <p class="tap-hint">Ketik untuk besarkan</p>
       <a class="btn" href="ar-tinbola.html">📷 Buka dalam AR</a>
     </div>
     <div class="qr-card">
       <h3>Wau</h3>
-      <div class="qrcode" data-target="ar-wau.html"></div>
+      <div class="qrcode" data-target="ar-wau.html" data-name="Wau"></div>
+      <p class="tap-hint">Ketik untuk besarkan</p>
       <a class="btn" href="ar-wau.html">📷 Buka dalam AR</a>
     </div>
   </div>
@@ -333,6 +359,15 @@
     <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">Muat turun / lihat penanda Hiro di sini</a>.
   </div>
 </main>
+
+<div class="qr-modal" id="qrModal">
+  <div class="qr-modal-box">
+    <h3 id="qrModalTitle"></h3>
+    <p>Imbas kod QR ini sahaja untuk buka dalam AR</p>
+    <div class="qr-large" id="qrModalCode"></div>
+    <button class="qr-modal-close" id="qrModalClose">Tutup ✕</button>
+  </div>
+</div>
 
 <section class="section">
   <div class="section-title">
@@ -420,6 +455,7 @@
 
 <script>
   const baseUrl = window.location.href.replace(/index\.html$/, '');
+
   document.querySelectorAll('.qrcode').forEach((el) => {
     new QRCode(el, {
       text: baseUrl + el.dataset.target,
@@ -428,6 +464,31 @@
       colorDark: "#5a3218",
       colorLight: "#ffffff"
     });
+
+    el.addEventListener('click', () => {
+      document.getElementById('qrModalTitle').textContent = el.dataset.name;
+
+      const codeContainer = document.getElementById('qrModalCode');
+      codeContainer.innerHTML = '';
+      new QRCode(codeContainer, {
+        text: baseUrl + el.dataset.target,
+        width: 260,
+        height: 260,
+        colorDark: "#5a3218",
+        colorLight: "#ffffff"
+      });
+
+      document.getElementById('qrModal').classList.add('open');
+    });
+  });
+
+  document.getElementById('qrModalClose').addEventListener('click', () => {
+    document.getElementById('qrModal').classList.remove('open');
+  });
+  document.getElementById('qrModal').addEventListener('click', (e) => {
+    if (e.target.id === 'qrModal') {
+      document.getElementById('qrModal').classList.remove('open');
+    }
   });
 </script>
 
